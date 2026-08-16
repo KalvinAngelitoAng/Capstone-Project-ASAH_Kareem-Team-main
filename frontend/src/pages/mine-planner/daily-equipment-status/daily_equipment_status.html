@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Equipment Status - Mine Planner</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../../../style/styles.css">
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 px-0 sidebar">
+                <div class="p-3">
+                    <div class="text-center mb-4">
+                        <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center"
+                            style="width:80px;height:80px;overflow:hidden;">
+                            <img src="/assets/mine-planner-image/mine-planner-profile.png" alt="profile"
+                                style="width:100%;height:100%;object-fit:cover;" />
+                        </div>
+
+                        <h5 class="mt-2 mb-0">Nino</h5>
+                        <small class="text-light">Mine Planner</small>
+                    </div>
+
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="../home/home_planner_page.html">
+                            <i class="bi bi-book me-2"></i> Dashboard
+                        </a>
+                        <a class="nav-link" href="../target_production/mine_plan/mining_plan.html">
+                            <i class="bi bi-cpu me-2"></i> Ai Plan Create
+                        </a>
+                        <a class="nav-link" href="../weekly_periods/weekly_periods.html">
+                            <i class="bi bi-calendar-week me-2"></i> Weekly Periods
+                        </a>
+                        <a class="nav-link" href="../employees/employees.html">
+                            <i class="bi bi-people me-2"></i> Employees
+                        </a>
+                        <a class="nav-link" href="../equipment/equipment.html">
+                            <i class="bi bi-truck me-2"></i> Equipment
+                        </a>
+                        <a class="nav-link" href="../weekly-schedule/weekly_schedule.html">
+                            <i class="bi bi-calendar-check me-2"></i> Schedule
+                        </a>
+                        <a class="nav-link" href="../daily-report/daily_reports.html">
+                            <i class="bi bi-clipboard-data me-2"></i> Daily Reports
+                        </a>
+                        <a class="nav-link" href="../daily-attendance/daily_attendance.html">
+                            <i class="bi bi-clipboard-check me-2"></i> Daily Attendance
+                        </a>
+                        <a class="nav-link active" href="daily_equipment_status.html">
+                            <i class="bi bi-tools me-2"></i> Equipment Status
+                        </a>
+                        <a class="nav-link" href="../ai_agent/ai_agent_mining.html">
+                            <i class="bi bi-chat me-2"></i> Free Chat
+                        </a>
+                    </nav>
+
+                    <div class="mt-4 pt-4 border-top">
+                        <button class="btn btn-outline-light w-100" id="logout-btn">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 content-wrapper">
+                <!-- Header -->
+                <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+                    <div class="container-fluid">
+                        <h2 class="navbar-brand mb-0">
+                            <i class="bi bi-tools text-primary"></i> Equipment Status Monitoring
+                        </h2>
+                        <div class="d-flex align-items-center">
+                            <span class="me-3 text-muted">
+                                <i class="bi bi-clock me-1"></i>
+                                <span id="current-time">--:--:--</span>
+                            </span>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Main Content -->
+                <main class="p-4" id="main-content">
+                    <div class="container-fluid">
+                        <!-- Page Header -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="mb-1">Equipment Status Dashboard</h4>
+                                <p class="text-muted mb-0">Update and track equipment status </p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-primary" onclick="loadStatusHistory()">
+                                    <i class="bi bi-clock-history me-1"></i> View History
+                                </button>
+                                <button class="btn btn-primary" data-bs-toggle="modal"
+                                    data-bs-target="#quickUpdateModal">
+                                    <i class="bi bi-lightning-charge me-1"></i> Quick Update
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tabs -->
+                        <ul class="nav nav-tabs" id="statusTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="current-tab" data-bs-toggle="tab"
+                                    data-bs-target="#current-content" type="button" role="tab">
+                                    <i class="bi bi-eye me-1"></i> Current Status
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="history-tab" data-bs-toggle="tab"
+                                    data-bs-target="#history-content" type="button" role="tab">
+                                    <i class="bi bi-list-ul me-1"></i> Status History
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="by-date-tab" data-bs-toggle="tab"
+                                    data-bs-target="#by-date-content" type="button" role="tab">
+                                    <i class="bi bi-calendar-date me-1"></i> View By Date
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content" id="statusTabsContent">
+                            <!-- Current Status Tab -->
+                            <div class="tab-pane fade show active" id="current-content" role="tabpanel">
+                                <!-- Stats Cards -->
+                                <div class="row mb-4">
+                                    <div class="col-md-3 col-sm-6 mb-3">
+                                        <div class="card card-stat bg-success text-white">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <h6 class="card-subtitle mb-2">Ready</h6>
+                                                        <h3 class="card-title mb-0" id="ready-count">0</h3>
+                                                    </div>
+                                                    <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 mb-3">
+                                        <div class="card card-stat bg-danger text-white">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <h6 class="card-subtitle mb-2">Breakdown</h6>
+                                                        <h3 class="card-title mb-0" id="breakdown-count">0</h3>
+                                                    </div>
+                                                    <i class="bi bi-exclamation-triangle fs-1 opacity-50"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 mb-3">
+                                        <div class="card card-stat bg-warning text-white">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <h6 class="card-subtitle mb-2">Maintenance</h6>
+                                                        <h3 class="card-title mb-0" id="maintenance-count">0</h3>
+                                                    </div>
+                                                    <i class="bi bi-tools fs-1 opacity-50"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 mb-3">
+                                        <div class="card card-stat bg-info text-white">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <h6 class="card-subtitle mb-2">Total Equipment</h6>
+                                                        <h3 class="card-title mb-0" id="total-equipment">0</h3>
+                                                    </div>
+                                                    <i class="bi bi-truck fs-1 opacity-50"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Current Status Table -->
+                                <div class="card">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="card-title mb-0">
+                                            <i class="bi bi-speedometer me-2"></i> Current Equipment Status
+                                        </h5>
+                                        <div>
+                                            <span class="text-muted small me-3">
+                                                Last updated: <span id="last-update-time">--:--</span>
+                                            </span>
+                                            <button class="btn btn-sm btn-outline-secondary"
+                                                onclick="loadCurrentStatus()">
+                                                <i class="bi bi-arrow-clockwise"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="current-status-container">
+                                            <!-- Status cards will be loaded here -->
+                                            <div class="text-center py-5">
+                                                <div class="spinner-border text-primary" role="status">
+                                                    <span class="visually-hidden">Loading...</span>
+                                                </div>
+                                                <p class="mt-2 text-muted">Loading current status...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- History Tab -->
+                            <div class="tab-pane fade" id="history-content" role="tabpanel">
+                                <!-- Filter Card -->
+                                <div class="card filter-card mb-4">
+                                    <div class="card-body">
+                                        <h6 class="card-title mb-3">
+                                            <i class="bi bi-funnel me-2"></i> Filter History
+                                        </h6>
+                                        <div class="row g-3">
+                                            <div class="col-md-3">
+                                                <label class="form-label">Date</label>
+                                                <input type="text" class="form-control datepicker" id="history-date"
+                                                    placeholder="Select date">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Status</label>
+                                                <select class="form-control" id="history-status">
+                                                    <option value="all">All Status</option>
+                                                    <option value="ready">Ready</option>
+                                                    <option value="breakdown">Breakdown</option>
+                                                    <option value="maintenance">Maintenance</option>
+                                                    <option value="standby">Standby</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Equipment Type</label>
+                                                <select class="form-control" id="history-type">
+                                                    <option value="all">All Types</option>
+                                                    <option value="Crusher">Crusher</option>
+                                                    <option value="Shiploader">Shiploader</option>
+                                                    <option value="Shovel">Shovel</option>
+                                                    <option value="Haul Truck">Haul Truck</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3 d-flex align-items-end">
+                                                <button class="btn btn-primary w-100" onclick="applyHistoryFilters()">
+                                                    <i class="bi bi-search me-1"></i> Filter
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- History Table -->
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">
+                                            <i class="bi bi-clock-history me-2"></i> Status Change History
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover" id="history-table">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Equipment</th>
+                                                        <th>Type</th>
+                                                        <th>Status</th>
+                                                        <th>Remarks</th>
+                                                        <th>Reported</th>
+                                                        <th class="text-end">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="history-table-body">
+                                                    <tr>
+                                                        <td colspan="7" class="text-center py-5">
+                                                            <p class="text-muted">Select the History tab and apply
+                                                                filters to view status history</p>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- View By Date Tab -->
+                            <div class="tab-pane fade" id="by-date-content" role="tabpanel">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title mb-3">
+                                            <i class="bi bi-calendar-date me-2"></i> View Status for Specific Date
+                                        </h5>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Select Date</label>
+                                                <input type="text" class="form-control datepicker" id="view-date"
+                                                    value="" placeholder="Select date">
+                                            </div>
+                                            <div class="col-md-2 d-flex align-items-end">
+                                                <button class="btn btn-primary" onclick="loadStatusForDate()">
+                                                    <i class="bi bi-eye me-1"></i> View Status
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div id="date-status-container" class="mt-4">
+                                            <div class="text-center py-5">
+                                                <i class="bi bi-calendar3 text-muted fs-1"></i>
+                                                <p class="mt-2 text-muted">Select a date to view equipment status</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Update Modal -->
+    <div class="modal fade" id="quickUpdateModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-lightning-charge me-2"></i> Quick Status Update
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="quickUpdateForm">
+                        <div class="mb-3">
+                            <label class="form-label">Equipment *</label>
+                            <select class="form-control" id="quick_equipment_id" required>
+                                <option value="">Select Equipment</option>
+                                <!-- Equipment options will be loaded here -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">New Status *</label>
+                            <select class="form-control" id="quick_equipment_status" required>
+                                <option value="">Select Status</option>
+                                <option value="ready">Ready</option>
+                                <option value="breakdown">Breakdown</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="standby">Standby</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Remarks (Optional)</label>
+                            <textarea class="form-control" id="quick_remarks" rows="2"
+                                placeholder="Brief reason for status change..."></textarea>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            This will update the status for <strong>today</strong>. Status will persist until changed.
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btn-quick-update">
+                        <i class="bi bi-save me-1"></i> Update Status
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Equipment History Modal -->
+    <div class="modal fade" id="historyModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-clock-history me-2"></i> Equipment Status History
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="equipment-history-container">
+                        <!-- History will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Axios for HTTP requests -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- Flatpickr for date picker -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- Equipment Status JavaScript -->
+    <script type="module" src="./daily_equipment_status_persistent.js"></script>
+</body>
+
+</html>

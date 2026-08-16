@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Optimize Plan Mining - AI Miner</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+    />
+
+    <style>
+      /* Sidebar Styles  */
+      .sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+      }
+
+      .sidebar .nav-link {
+        color: #ecf0f1;
+        padding: 0.8rem 1rem;
+        margin: 0.2rem 0;
+        border-radius: 0.5rem;
+        transition: all 0.3s;
+      }
+
+      .sidebar .nav-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+      }
+
+      .sidebar .nav-link.active {
+        background: #3498db;
+        color: white;
+      }
+
+      .content-wrapper {
+        background-color: #f8f9fa;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      /* Scenario Card Styles */
+      /* Card dasar */
+      .scenario-card {
+        position: relative;
+        border-radius: 14px !important;
+        border: 1px solid #e6e6e6 !important;
+        padding: 18px;
+        transition: 0.25s ease;
+        background: #ffffff;
+      }
+
+      /* Hover efek */
+      .scenario-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Header Scenario */
+      .scenario-card h4 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* Badge AI */
+      .scenario-card .badge {
+        font-size: 11px;
+        padding: 5px 8px;
+        border-radius: 6px;
+      }
+
+      /* Section title */
+      .scenario-card h5 {
+        margin-top: 16px;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2b2b2b;
+      }
+
+      /* List styling */
+      .scenario-card ul {
+        padding-left: 18px;
+        margin-bottom: 12px;
+      }
+
+      .scenario-card ul li {
+        margin-bottom: 4px;
+        font-size: 0.92rem;
+      }
+
+      /* Info box (Financial implication, Risk warning) */
+      .alert-info,
+      .alert-warning {
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.9rem;
+      }
+
+      /* Role specific block */
+      .scenario-card .mb-3 {
+        background: #f9fafc;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #ececec;
+      }
+
+      .scenario-card h6 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      /* Selected badge (pojok kanan atas) */
+      .selected-badge {
+        position: absolute;
+        top: -10px;
+        right: 14px;
+        padding: 4px 10px;
+        font-size: 11px;
+        border-radius: 8px;
+        background-color: #28a745 !important;
+        color: white;
+        z-index: 10;
+      }
+
+      /* Selected card border highlight */
+      .selected-card {
+        border: 2px solid #28a745 !important;
+        box-shadow: 0 0 12px rgba(40, 167, 69, 0.3);
+      }
+
+      .selected-badge {
+        position: absolute;
+        top: -10px;
+        right: 10px;
+        padding: 6px 10px;
+        font-size: 12px;
+        background-color: #1d8736 !important;
+        color: white;
+        border-radius: 8px;
+        z-index: 10;
+      }
+
+      .selected-card {
+        position: relative;
+        border: 3px solid #28a745 !important;
+        box-shadow: 0 0 12px rgba(40, 167, 69, 0.7) !important;
+      }
+
+      .summary-box {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+      }
+
+      .btn-primary {
+        background-color: #34495e;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: background-color 0.3s, transform 0.2s;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: #2c3e50;
+      }
+
+      .btn-danger {
+        background-color: #812e0d;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: background-color 0.3s, transform 0.2s;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background-color: #6e260b;
+      }
+
+      .selection-buttons {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        gap: 10px;
+      }
+
+      /* Chat Box Style */
+      .chat-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+      }
+
+      .chat-toggle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #34495e;
+        border: none;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s, box-shadow 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .chat-toggle:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      }
+
+      .chat-toggle.active {
+        background: #e74c3c;
+      }
+
+      .chat-box {
+        position: absolute;
+        bottom: 80px;
+        right: 0;
+        width: 450px;
+        max-width: 100vw;
+        height: 600px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        animation: slideUp 0.3s ease-out;
+      }
+
+      .chat-box.active {
+        display: flex;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .chat-header {
+        background: #34495e;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .chat-messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: #f8f9fa;
+      }
+
+      .message {
+        margin-bottom: 15px;
+        display: flex;
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message.user {
+        justify-content: flex-end;
+      }
+
+      .message-content {
+        max-width: 70%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        word-wrap: break-word;
+      }
+
+      .message.bot .message-content {
+        background: white;
+        color: #333;
+        border: 1px solid #e0e0e0;
+        border-bottom-left-radius: 4px;
+      }
+
+      .message.user .message-content {
+        background: #34495e;
+        color: white;
+        border-bottom-right-radius: 4px;
+      }
+
+      .chat-input-container {
+        padding: 15px;
+        background: white;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        gap: 10px;
+      }
+
+      .chat-input {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 25px;
+        outline: none;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+
+      .chat-input:focus {
+        border-color: #34495e;
+      }
+
+      .send-button {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: #34495e;
+        border: none;
+        color: white;
+        cursor: pointer;
+        transition: transform 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+
+      .send-button:hover {
+        transform: scale(1.1);
+      }
+
+      .send-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .typing-indicator {
+        display: none;
+        padding: 8px 12px;
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 18px;
+        border-bottom-left-radius: 4px;
+        max-width: 70px;
+      }
+
+      .typing-indicator.active {
+        display: inline-block;
+      }
+
+      .typing-indicator span {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #34495e;
+        margin: 0 2px;
+        animation: typing 1.4s infinite;
+      }
+
+      .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typing {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+        }
+
+        30% {
+          transform: translateY(-10px);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Sidebar (Sama persis dengan Shipping Plan) -->
+        <div class="col-md-3 col-lg-2 px-0 sidebar">
+          <div class="p-3">
+            <div class="text-center mb-4">
+              <div
+                class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center"
+                style="width: 80px; height: 80px; overflow: hidden"
+              >
+                <img
+                  src="/assets/mine-planner-image/mine-planner-profile.png"
+                  alt="profile"
+                  style="width: 100%; height: 100%; object-fit: cover"
+                />
+              </div>
+
+              <h5 class="mt-2 mb-0">Nino</h5>
+              <small class="text-light">Mine Planner</small>
+            </div>
+
+            <nav class="nav flex-column">
+              <a class="nav-link" href="../../home/home_planner_page.html">
+                <i class="bi bi-book me-2"></i> Dashboard
+              </a>
+              <a
+                class="nav-link active"
+                href="../../target_production/mine_plan/mining_plan.html"
+              >
+                <i class="bi bi-cpu me-2"></i> Ai Plan Create
+              </a>
+              <a
+                class="nav-link"
+                href="../../weekly_periods/weekly_periods.html"
+              >
+                <i class="bi bi-calendar-week me-2"></i> Weekly Periods
+              </a>
+              <a class="nav-link" href="../../employees/employees.html">
+                <i class="bi bi-people me-2"></i> Employees
+              </a>
+              <a class="nav-link" href="../../equipment/equipment.html">
+                <i class="bi bi-truck me-2"></i> Equipment
+              </a>
+              <a
+                class="nav-link"
+                href="../../weekly-schedule/weekly_schedule.html"
+              >
+                <i class="bi bi-calendar-check me-2"></i> Schedule
+              </a>
+              <a class="nav-link" href="../../daily-report/daily_reports.html">
+                <i class="bi bi-clipboard-data me-2"></i> Daily Reports
+              </a>
+              <a
+                class="nav-link"
+                href="../../daily-attendance/daily_attendance.html"
+              >
+                <i class="bi bi-clipboard-check me-2"></i> Daily Attendance
+              </a>
+              <a
+                class="nav-link"
+                href="../../daily-equipment-status/daily_equipment_status.html"
+              >
+                <i class="bi bi-tools me-2"></i> Equipment Status
+              </a>
+              <a class="nav-link" href="../../ai_agent/ai_agent_mining.html">
+                <i class="bi bi-chat me-2"></i> Free Chat
+              </a>
+            </nav>
+
+            <div class="mt-4 pt-4 border-top">
+              <button class="btn btn-outline-light w-100" id="logout-btn">
+                <i class="bi bi-box-arrow-right me-2"></i> Logout
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content Area (Konten AI Miner) -->
+        <div class="col-md-9 col-lg-10 content-wrapper">
+          <!-- Header -->
+          <nav
+            class="navbar navbar-expand-lg navbar-light bg-white border-bottom mb-4"
+          >
+            <div class="container-fluid">
+              <h2 class="navbar-brand mb-0">
+                <i class="bi bi-cpu text-primary"></i> Mining AI Plan
+              </h2>
+              <div class="d-flex align-items-center">
+                <span class="me-3 text-muted">
+                  <i class="bi bi-clock me-1"></i>
+                  <span id="current-time">--:--:--</span>
+                </span>
+              </div>
+            </div>
+          </nav>
+
+          <!-- Konten Utama AI Miner -->
+          <main class="main-content">
+            <section id="optimize-plan-section" class="optimize-plan-section">
+              <!-- Ai Summary -->
+              <div
+                class="d-flex justify-content-between align-items-center mb-3"
+              >
+                <h2 class="mb-0">AI Summary Result</h2>
+                <div class="d-flex align-items-center">
+                  <button id="add-new-btn" class="btn-primary">
+                    + Tambah Rencana Baru
+                  </button>
+                  <button
+                    id="reload-summary-btn"
+                    class="btn btn-outline-secondary ms-2"
+                  >
+                    Reload Summary
+                  </button>
+                </div>
+              </div>
+              <div id="summary-container" class="summary-box">
+                <p>Memuat summary...</p>
+              </div>
+
+              <!-- Rejection Banner -->
+              <div id="rejection-banner" class="mb-3"></div>
+
+              <!-- Recommendation List -->
+              <button
+                id="recommend-btn"
+                class="btn-primary mb-4"
+                onclick="triggerRecommendation()"
+              >
+                Generate New Recommendation
+              </button>
+
+              <div id="recommendation-container">
+                <div class="text-center text-muted">
+                  Loading recommendation...
+                </div>
+              </div>
+
+              <!-- Status Penolakan Shipping -->
+              <div class="mt-4">
+                <h2 class="fw-bold" style="font-size: 16px">Status Scenario</h2>
+                <div class="card p-3">
+                  <table class="table table-sm" id="rejectionStatusTable">
+                    <thead>
+                      <tr>
+                        <th>Waktu</th>
+                        <th>Step</th>
+                        <th>Scenario</th>
+                        <th>Alasan Penolakan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="4" class="text-muted">Memuat status...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Button Submit and Reject -->
+              <div class="text-center mt-4">
+                <button id="submit-selected-btn" class="btn-primary d-none">
+                  Submit Recommendation to AI
+                </button>
+                <button id="reject-btn" class="btn-danger mt-3 d-none">
+                  Reject Scenarios
+                </button>
+              </div>
+
+              <!-- Modal Loading Scenario -->
+              <div class="modal fade" id="loadingModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content text-center p-3">
+                    <h4 class="mb-3" id="modal-title">Processing...</h4>
+                    <div id="modal-body">
+                      <div
+                        class="spinner-border text-primary"
+                        role="status"
+                      ></div>
+                      <p class="mt-3">AI Agent sedang memproses data...</p>
+                    </div>
+                    <button
+                      id="modal-ok-btn"
+                      class="btn btn-success mt-3 d-none"
+                      onclick="refreshPage()"
+                    >
+                      OK
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal Rejection Button -->
+              <div class="modal fade" id="rejectionModal" tabindex="-1">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                      <h5 class="modal-title">Reject Scenario</h5>
+                      <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                      ></button>
+                    </div>
+
+                    <div class="modal-body">
+                      <label class="fw-bold">Alasan Penolakan:</label>
+                      <textarea
+                        id="rejection-note"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Tulis alasan..."
+                      ></textarea>
+                    </div>
+
+                    <div class="modal-footer">
+                      <button class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancel
+                      </button>
+                      <button id="submit-rejection-btn" class="btn btn-danger">
+                        Submit Rejection
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Container -->
+    <div class="chat-container">
+      <button class="chat-toggle" id="chatToggle">
+        <span id="toggleIcon">💬</span>
+      </button>
+
+      <div class="chat-box" id="chatBox">
+        <div class="chat-header">
+          <h4>Mini Chatbot</h4>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="message bot">
+            <div class="message-content">
+              Halo! 👋 Saya chatbot mini. Ada yang bisa saya bantu?
+            </div>
+          </div>
+        </div>
+
+        <div class="message bot" style="padding: 0 20px">
+          <div class="typing-indicator" id="typingIndicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+
+        <div class="chat-input-container">
+          <input
+            type="text"
+            class="chat-input"
+            id="chatInput"
+            placeholder="Ketik pesan..."
+            autocomplete="off"
+          />
+          <button class="send-button" id="sendButton">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Scripts AI Miner -->
+    <script type="module" src="./ai_talk_recommended.js"></script>
+    <script type="module" src="./ai_recommendation.js"></script>
+    <script type="module" src="./ai_summary.js"></script>
+    <script type="module">
+      import { BASE_URL } from "../../../utils/config.js";
+      window.__BASE_URL = BASE_URL;
+    </script>
+
+    <!-- Current Time Script (Sama dengan Shipping) -->
+    <script>
+      function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString("id-ID", {
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        document.getElementById("current-time").textContent = timeString;
+      }
+      updateTime();
+      setInterval(updateTime, 1000);
+
+      // Open chat from sidebar
+      document
+        .getElementById("openChatMine")
+        ?.addEventListener("click", function (e) {
+          e.preventDefault();
+          // Trigger chat open - adjust this based on your chat implementation
+          const chatToggle = document.getElementById("chatToggle");
+          if (chatToggle) chatToggle.click();
+        });
+
+      // Logout button handler
+      document
+        .getElementById("logout-btn")
+        ?.addEventListener("click", function () {
+          if (confirm("Are you sure you want to logout?")) {
+            // Add your logout logic here
+            window.location.href = "/index.html";
+          }
+        });
+
+      // AI Summary functions
+      const N8N_WEBHOOK = "https://kasoto9863.app.n8n.cloud/webhook/summary";
+
+      document
+        .getElementById("add-new-btn")
+        ?.addEventListener("click", async () => {
+          Swal.fire({
+            title: "AI Sedang Memproses",
+            text: "Mohon tunggu...",
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            },
+          });
+          try {
+            await fetch(N8N_WEBHOOK, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ update_summary: false }),
+            });
+            const start = Date.now();
+            const checkUrl =
+              (window.__BASE_URL || "http://localhost:3000") +
+              "/ai_summary/ai_summary";
+            let done = false;
+            while (!done) {
+              try {
+                const r = await fetch(checkUrl, { cache: "no-store" });
+                if (r.ok) {
+                  const j = await r.json();
+                  if (j && j.data) {
+                    done = true;
+                    break;
+                  }
+                }
+              } catch {}
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+              if (Date.now() - start > 300000) break;
+            }
+            Swal.close();
+            location.reload();
+          } catch (err) {
+            Swal.fire("Gagal!", "Tidak dapat memproses AI Summary", "error");
+          }
+        });
+
+      document
+        .getElementById("reload-summary-btn")
+        ?.addEventListener("click", async () => {
+          Swal.fire({
+            title: "⏳ Memuat Ulang Summary",
+            text: "Mohon tunggu...",
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            },
+          });
+          try {
+            await fetch(N8N_WEBHOOK, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ update_summary: true }),
+            });
+            const start = Date.now();
+            const checkUrl =
+              (window.__BASE_URL || "http://localhost:3000") +
+              "/ai_summary/ai_summary";
+            let done = false;
+            while (!done) {
+              try {
+                const r = await fetch(checkUrl, { cache: "no-store" });
+                if (r.ok) {
+                  const j = await r.json();
+                  if (j && j.data) {
+                    done = true;
+                    break;
+                  }
+                }
+              } catch {}
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+              if (Date.now() - start > 300000) break;
+            }
+            Swal.close();
+            location.reload();
+          } catch (err) {
+            Swal.fire("Gagal!", "Tidak dapat memuat ulang AI Summary", "error");
+          }
+        });
+
+      function triggerRecommendation() {
+        // Your recommendation trigger logic here
+        console.log("Generating new recommendation...");
+      }
+
+      function refreshPage() {
+        location.reload();
+      }
+    </script>
+  </body>
+</html>

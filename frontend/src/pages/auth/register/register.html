@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Planner Portal</title>
+  <link rel="stylesheet" href="../../../style/login_regis.css" />
+  <script type="module" src="/src/pages/auth/register/register.js"></script>
+</head>
+
+<body class="center-screen">
+  <a href="../../../../index.html" class="back-menu">Back</a>
+  <div class="container auth-form-container">
+    <h1 id="page-title" class="title">Register</h1>
+    <hr class="line">
+    <!-- Register Form -->
+    <form id="register-form">
+      <div id="register-message" class="message"></div>
+
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required />
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+
+      <button type="submit" class="btn btn-primary">Daftar</button>
+    </form>
+    <p class="mt-2">
+      Sudah punya akun?
+      <a id="login-link" href="../login/login.html">Login di sini</a>
+    </p>
+  </div>
+
+  <div id="register-loader" class="loader" style="display: none;"></div>
+
+</body>
+
+</html>

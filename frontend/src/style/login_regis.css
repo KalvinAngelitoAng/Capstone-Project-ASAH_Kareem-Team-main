@@ -1,0 +1,241 @@
+/* ===========================================================
+   RESET & BASE
+=========================================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* Background utama */
+body {
+  background: #f8f9fa;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Container umum */
+.container {
+  background: #ffffff;
+  padding: 40px 60px;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(44, 62, 80, 0.15);
+  text-align: center;
+}
+
+/* Title halaman */
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #2c3e50;
+  padding-bottom: 50px;
+}
+
+.line {
+  border: none;
+  width: 100%;
+  height: 1px;
+  background: rgba(52, 152, 219, 0.25);
+  margin-bottom: 40px;
+  margin-top: -30px;
+  border-radius: 50px;
+}
+
+/* ==============================
+   ROLE SELECTION PAGE
+============================== */
+.OR {
+  margin: 55px 0;
+  font-size: 25px;
+  color: #2c3e50;
+}
+
+/* Wrapper pilihan role */
+.role-option {
+  display: flex;
+  gap: 25px;
+  justify-content: center;
+}
+
+/* Tombol role */
+.btn-role {
+  background: #ffffff;
+  border: 2px solid #dee2e6;
+  border-radius: 14px;
+  width: 180px;
+  padding: 25px 10px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: 0.25s ease;
+  box-shadow: 0 4px 10px rgba(44, 62, 80, 0.08);
+}
+
+.btn-role:hover {
+  background: #f1f5f9;
+  transform: translateY(-5px);
+  border-color: #3498db;
+  box-shadow: 0 8px 16px rgba(44, 62, 80, 0.16);
+}
+
+/* Icon */
+.btn-role img {
+  width: 70px;
+  height: auto;
+  margin-bottom: 10px;
+}
+
+/* Label tombol role */
+.label {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+/* Tombol back */
+.back-menu {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background: #2c3e50;
+  color: white;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(44, 62, 80, 0.25);
+  transition: 0.25s ease;
+  z-index: 999;
+}
+
+.back-menu:hover {
+  background: #34495e;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(44, 62, 80, 0.35);
+}
+
+/* Loader kecil di form */
+.loader {
+  border: 4px solid #e5e7eb;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  animation: spin 1s linear infinite;
+  margin: 15px auto;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==============================================================
+   LOGIN / REGISTER PAGE (FORM STYLING)
+============================================================== */
+.auth-form-container {
+  width: 450px;
+}
+
+/* Label form */
+form label {
+  display: block;
+  text-align: left;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+/* Input */
+form input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 2px solid #dee2e6;
+  margin-bottom: 18px;
+  font-size: 15px;
+  transition: 0.2s ease;
+}
+
+form input:focus {
+  border-color: #3498db;
+  outline: none;
+  box-shadow: 0 0 6px rgba(52, 152, 219, 0.35);
+}
+
+/* Tombol utama */
+.btn-primary {
+  width: 100%;
+  background: #3498db;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+  margin-top: 20px;
+}
+
+.btn-primary:hover {
+  background: #2f80c3;
+  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+}
+
+/* Link navigasi */
+p a {
+  color: #3498db;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+p a:hover {
+  text-decoration: underline;
+}
+
+/* Pesan error / sukses */
+.message {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+@media (max-width: 600px) {
+  .container {
+    padding: 30px;
+  }
+
+  .role-option {
+    flex-direction: column;
+  }
+
+  .OR {
+    margin: 20px 0;
+  }
+
+  .btn-role {
+    width: 100%;
+  }
+
+  .auth-form-container {
+    width: 100%;
+    max-width: 350px;
+  }
+}
